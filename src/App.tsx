@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase, isConfigured } from './supabase'
 import {
-  Aperture, Bell, Bookmark, Check, ChevronDown, Compass, Heart, Home, ImagePlus,
+  Aperture, Bell, Bookmark, ChevronDown, Compass, Heart, Home, ImagePlus,
   LogOut, Menu, MessageCircle, Plus, Search, Settings, Shield, Sparkles, Upload,
   UserRound, Users, X, LockKeyhole, Globe2, LoaderCircle
 } from 'lucide-react'
 
 type Profile = { id: string; username: string; display_name: string; avatar_url: string | null; bio: string | null }
 type Post = {
-  id: string; user_id: string; image_url: string; caption: string; visibility: 'public'|'friends'|'private';
+  id: string; user_id: string; image_url: string; media_path: string; caption: string; visibility: 'public'|'friends'|'private';
   created_at: string; profiles: Profile; likes: { user_id: string }[]; saves: { user_id: string }[]
 }
 type View = 'home'|'explore'|'saved'|'profile'
@@ -202,5 +202,5 @@ export default function App() {
 }
 
 function Avatar({profile}:{profile:Profile}) { return profile.avatar_url ? <img className="avatar" src={profile.avatar_url} alt=""/> : <span className="avatar avatar-fallback">{initials(profile.display_name || profile.username)}</span> }
-function Modal({children,onClose}:{children:React.ReactNode;onClose:()=>void}) { return <div className="modal-backdrop" onMouseDown={e => {if(e.target === e.currentTarget) onClose()}}><section className="modal"><button className="modal-close icon-button" onClick={onClose} aria-label="Schließen"><X size={19}/></button>{children}</section></div> }
+function Modal({children,onClose}:{children:ReactNode;onClose:()=>void}) { return <div className="modal-backdrop" onMouseDown={e => {if(e.target === e.currentTarget) onClose()}}><section className="modal"><button className="modal-close icon-button" onClick={onClose} aria-label="Schließen"><X size={19}/></button>{children}</section></div> }
 function SetupScreen() { return <div className="setup-page"><div className="setup-card"><span className="brand-mark"><Aperture size={25}/></span><div className="eyebrow">FAST BEREIT</div><h1>FotoKreis braucht noch seine Verbindung.</h1><p>Die Anwendung ist eingerichtet. Verbinde jetzt dein Supabase-Projekt, damit echte Konten, Uploads und Beiträge gespeichert werden können.</p><ol><li>Erstelle ein Projekt bei <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Supabase</a>.</li><li>Führe <code>supabase/schema.sql</code> im SQL Editor aus.</li><li>Trage URL und Anon-Key in eine lokale <code>.env</code>-Datei ein (siehe <code>.env.example</code>).</li><li>Starte die Anwendung mit <code>npm install</code> und <code>npm run dev</code>.</li></ol><div className="setup-foot"><Shield size={17}/> Zugangsdaten gehören in Umgebungsvariablen, niemals ins Repository.</div></div></div> }
