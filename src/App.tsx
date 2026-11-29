@@ -54,7 +54,7 @@ export default function App() {
     const client = supabase
     if (!client || !session) { setPosts([]); return }
     const { data, error } = await client.from('posts')
-      .select('id,user_id,image_url,media_path,caption,visibility,created_at,profiles(id,username,display_name,avatar_url,bio),likes(user_id),saves(user_id)')
+      .select('id,user_id,image_url,media_path,caption,visibility,created_at,profiles!posts_user_id_fkey(id,username,display_name,avatar_url,bio),likes(user_id),saves(user_id)')
       .order('created_at', { ascending: false }).limit(80)
     if (error) { setNotice(error.message); return }
     const rows = (data ?? []) as unknown as Post[]
