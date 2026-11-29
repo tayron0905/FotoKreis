@@ -51,14 +51,15 @@ export default function App() {
   }, [])
 
   const loadPosts = useCallback(async () => {
-    if (!supabase || !session) { setPosts([]); return }
-    const { data, error } = await supabase.from('posts')
+    const client = supabase
+    if (!client || !session) { setPosts([]); return }
+    const { data, error } = await client.from('posts')
       .select('id,user_id,image_url,media_path,caption,visibility,created_at,profiles(id,username,display_name,avatar_url,bio),likes(user_id),saves(user_id)')
       .order('created_at', { ascending: false }).limit(80)
     if (error) { setNotice(error.message); return }
     const rows = (data ?? []) as unknown as Post[]
     const hydrated = await Promise.all(rows.map(async post => {
-      const { data: signed } = await supabase.storage.from('post-media').createSignedUrl(post.media_path, 3600)
+      const { data: signed } = await client.storage.from('post-media').createSignedUrl(post.media_path, 3600)
       return { ...post, image_url: signed?.signedUrl ?? '' }
     }))
     setPosts(hydrated)
