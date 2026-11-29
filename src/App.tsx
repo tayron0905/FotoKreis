@@ -53,7 +53,7 @@ export default function App() {
   const loadPosts = useCallback(async () => {
     if (!supabase || !session) { setPosts([]); return }
     const { data, error } = await supabase.from('posts')
-      .select('id,user_id,image_url,caption,visibility,created_at,profiles(id,username,display_name,avatar_url,bio),likes(user_id),saves(user_id)')
+      .select('id,user_id,image_url,media_path,caption,visibility,created_at,profiles(id,username,display_name,avatar_url,bio),likes(user_id),saves(user_id)')
       .order('created_at', { ascending: false }).limit(80)
     if (error) { setNotice(error.message); return }
     const rows = (data ?? []) as unknown as Post[]
