@@ -56,7 +56,12 @@ export default function App() {
       .select('id,user_id,image_url,caption,visibility,created_at,profiles(id,username,display_name,avatar_url,bio),likes(user_id),saves(user_id)')
       .order('created_at', { ascending: false }).limit(80)
     if (error) { setNotice(error.message); return }
-    setPosts((data ?? []) as unknown as Post[])
+    const rows = (data ?? []) as unknown as Post[]
+    const hydrated = await Promise.all(rows.map(async post => {
+      const { data: signed } = await supabase.storage.from('post-media').createSignedUrl(post.media_path, 3600)
+      return { ...post, image_url: signed?.signedUrl ?? '' }
+    }))
+    setPosts(hydrated)
   }, [session])
 
   useEffect(() => {
@@ -107,8 +112,7 @@ export default function App() {
       const path = `${session.user.id}/${crypto.randomUUID()}.${ext}`
       const { error: storageError } = await supabase.storage.from('post-media').upload(path, file, { upsert: false, contentType: file.type })
       if (storageError) throw storageError
-      const { data: urlData } = supabase.storage.from('post-media').getPublicUrl(path)
-      const { error } = await supabase.from('posts').insert({ user_id: session.user.id, image_url: urlData.publicUrl, media_path: path, caption, visibility })
+      const { error } = await supabase.from('posts').insert({ user_id: session.user.id, image_url: path, media_path: path, caption, visibility })
       if (error) throw error
       setUploadOpen(false); setCaption(''); setFile(null); setVisibility('public')
       await loadPosts(); setNotice('Dein Beitrag wurde veröffentlicht.')

@@ -89,9 +89,13 @@ create policy "Members save as themselves" on public.saves for insert to authent
 create policy "Members remove own saves" on public.saves for delete to authenticated using (auth.uid() = user_id);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('post-media','post-media',true,104857600,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
+values ('post-media','post-media',false,104857600,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
 on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
-create policy "Post media is publicly readable" on storage.objects for select using (bucket_id = 'post-media');
+create policy "Members read media for visible posts" on storage.objects for select to authenticated using (
+  bucket_id = 'post-media' and exists (
+    select 1 from public.posts p where p.media_path = name
+  )
+);
 create policy "Members upload to own folder" on storage.objects for insert to authenticated with check (bucket_id = 'post-media' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Members update own media" on storage.objects for update to authenticated using (bucket_id = 'post-media' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Members delete own media" on storage.objects for delete to authenticated using (bucket_id = 'post-media' and (storage.foldername(name))[1] = auth.uid()::text);
